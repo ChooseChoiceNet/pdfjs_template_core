@@ -11,15 +11,29 @@ It has no UI dependencies, so it runs in browsers, Node.js and VS Code extension
 - Japanese fonts (TrueType / OpenType / TTC) can be embedded, or referenced by name without embedding
 - Selectable PDF version (1.3–2.0)
 
-To create templates with a GUI, use [`@pdfjs-template/designer`](../pdfjs-template-designer); in VS Code / Cursor, use the [PDF Template Designer extension](../pdfjs-template-vscode).
+To create templates with a GUI, use [`@pdfjs-template/designer`](https://github.com/ChooseChoiceNet/pdfjs_template_designer); in VS Code / Cursor, use the [PDF Template Designer extension](https://github.com/ChooseChoiceNet/pdfjs_template_designer_extension).
+
+## Related projects
+
+| Repository | Package | Role |
+| --- | --- | --- |
+| **pdfjs_template_core** (this repository) | `@pdfjs-template/core` | Reads / writes templates (`.pdfjs`) and generates PDFs. A library without UI |
+| [pdfjs_template_designer](https://github.com/ChooseChoiceNet/pdfjs_template_designer) | `@pdfjs-template/designer` | React component for building templates with a GUI. Uses core to generate and preview PDFs |
+| [pdfjs_template_designer_extension](https://github.com/ChooseChoiceNet/pdfjs_template_designer_extension) | VS Code / Cursor extension | Opening a `.pdfjs` file starts the designer. Uses core to export PDFs |
+
+Dependencies: `core` ← `designer` ← the extension (the extension bundles the designer and core).
 
 ## Installation
 
+The package is not published on npm; install it from GitHub (`#v0.1.0` is a tag; use `#main` for the latest).
+
 ```bash
-npm install @pdfjs-template/core pdf-lib @pdf-lib/fontkit
+npm install github:ChooseChoiceNet/pdfjs_template_core#v0.1.0 pdf-lib @pdf-lib/fontkit
 ```
 
-`pdf-lib` and `@pdf-lib/fontkit` are peer dependencies (both MIT).
+- The package name is `@pdfjs-template/core` (`import { PdfTemplate } from '@pdfjs-template/core'`)
+- `pdf-lib` and `@pdf-lib/fontkit` are peer dependencies; install them too (both MIT)
+- Japanese text needs a Japanese font file (TrueType / OpenType), e.g. [BIZ UDPGothic / BIZ UDPMincho](https://fonts.google.com/?query=BIZ+UDP) (SIL Open Font License 1.1)
 
 ## Usage
 

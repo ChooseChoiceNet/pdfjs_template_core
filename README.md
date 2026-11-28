@@ -11,15 +11,29 @@ UI に依存しないので、ブラウザ・Node.js・VS Code 拡張のどこ�
 - 日本語フォント（TrueType / OpenType / TTC）の埋め込み、または埋め込まずに名前だけを指定
 - PDF のバージョン（1.3〜2.0）を選択可能
 
-テンプレートを GUI で作るには [`@pdfjs-template/designer`](../pdfjs-template-designer)、VS Code / Cursor では [PDF Template Designer 拡張](../pdfjs-template-vscode) を使います。
+テンプレートを GUI で作るには [`@pdfjs-template/designer`](https://github.com/ChooseChoiceNet/pdfjs_template_designer)、VS Code / Cursor では [PDF Template Designer 拡張](https://github.com/ChooseChoiceNet/pdfjs_template_designer_extension) を使います。
+
+## 関連プロジェクト
+
+| リポジトリ | パッケージ | 役割 |
+| --- | --- | --- |
+| **pdfjs_template_core** （このリポジトリ） | `@pdfjs-template/core` | テンプレート（`.pdfjs`）の読み書きと PDF の生成。UI を持たないライブラリ |
+| [pdfjs_template_designer](https://github.com/ChooseChoiceNet/pdfjs_template_designer) | `@pdfjs-template/designer` | テンプレートを GUI で作る React コンポーネント。PDF の生成とプレビューに core を使う |
+| [pdfjs_template_designer_extension](https://github.com/ChooseChoiceNet/pdfjs_template_designer_extension) | VS Code / Cursor 拡張 | `.pdfjs` をエディターで開くとデザイナー（designer）が起動する。PDF の出力には core を使う |
+
+依存の向き: `core` ← `designer` ← 拡張（拡張は designer と core を同梱してビルドします）。
 
 ## インストール
 
+npm には公開していないため、GitHub から入れます（`#v0.1.0` はタグ。`#main` で最新）。
+
 ```bash
-npm install @pdfjs-template/core pdf-lib @pdf-lib/fontkit
+npm install github:ChooseChoiceNet/pdfjs_template_core#v0.1.0 pdf-lib @pdf-lib/fontkit
 ```
 
-`pdf-lib` と `@pdf-lib/fontkit` は peerDependencies です（どちらも MIT）。
+- パッケージ名は `@pdfjs-template/core` です（`import { PdfTemplate } from '@pdfjs-template/core'`）
+- `pdf-lib` と `@pdf-lib/fontkit` は peerDependencies なので一緒に入れてください（どちらも MIT）
+- 日本語を出力するには日本語フォント（TrueType / OpenType）のファイルが必要です。例: [BIZ UDPGothic / BIZ UDPMincho](https://fonts.google.com/?query=BIZ+UDP)（SIL Open Font License 1.1）
 
 ## 使い方
 
