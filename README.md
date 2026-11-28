@@ -31,6 +31,12 @@ npm には公開していないため、GitHub から入れます（`#v0.1.0` �
 npm install github:ChooseChoiceNet/pdfjs_template_core#v0.1.0 pdf-lib @pdf-lib/fontkit
 ```
 
+[Releases](https://github.com/ChooseChoiceNet/pdfjs_template_core/releases) に置いたパッケージ（`.tgz`）から入れることもできます。
+
+```bash
+npm install https://github.com/ChooseChoiceNet/pdfjs_template_core/releases/download/v0.1.0/pdfjs-template-core-0.1.0.tgz pdf-lib @pdf-lib/fontkit
+```
+
 - パッケージ名は `@pdfjs-template/core` です（`import { PdfTemplate } from '@pdfjs-template/core'`）
 - `pdf-lib` と `@pdf-lib/fontkit` は peerDependencies なので一緒に入れてください（どちらも MIT）
 - 日本語を出力するには日本語フォント（TrueType / OpenType）のファイルが必要です。例: [BIZ UDPGothic / BIZ UDPMincho](https://fonts.google.com/?query=BIZ+UDP)（SIL Open Font License 1.1）

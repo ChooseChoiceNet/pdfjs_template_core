@@ -31,6 +31,12 @@ The package is not published on npm; install it from GitHub (`#v0.1.0` is a tag;
 npm install github:ChooseChoiceNet/pdfjs_template_core#v0.1.0 pdf-lib @pdf-lib/fontkit
 ```
 
+You can also install the package file (`.tgz`) from [Releases](https://github.com/ChooseChoiceNet/pdfjs_template_core/releases):
+
+```bash
+npm install https://github.com/ChooseChoiceNet/pdfjs_template_core/releases/download/v0.1.0/pdfjs-template-core-0.1.0.tgz pdf-lib @pdf-lib/fontkit
+```
+
 - The package name is `@pdfjs-template/core` (`import { PdfTemplate } from '@pdfjs-template/core'`)
 - `pdf-lib` and `@pdf-lib/fontkit` are peer dependencies; install them too (both MIT)
 - Japanese text needs a Japanese font file (TrueType / OpenType), e.g. [BIZ UDPGothic / BIZ UDPMincho](https://fonts.google.com/?query=BIZ+UDP) (SIL Open Font License 1.1)
