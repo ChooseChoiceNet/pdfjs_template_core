@@ -25,16 +25,16 @@ UI に依存しないので、ブラウザ・Node.js・VS Code 拡張のどこ�
 
 ## インストール
 
-npm には公開していないため、GitHub から入れます（`#v0.1.0` はタグ。`#main` で最新）。
+npm には公開していないため、GitHub から入れます（`#v0.1.1` はタグ。`#main` で最新）。
 
 ```bash
-npm install github:ChooseChoiceNet/pdfjs_template_core#v0.1.0 pdf-lib @pdf-lib/fontkit
+npm install github:ChooseChoiceNet/pdfjs_template_core#v0.1.1 pdf-lib @pdf-lib/fontkit
 ```
 
 [Releases](https://github.com/ChooseChoiceNet/pdfjs_template_core/releases) に置いたパッケージ（`.tgz`）から入れることもできます。
 
 ```bash
-npm install https://github.com/ChooseChoiceNet/pdfjs_template_core/releases/download/v0.1.0/pdfjs-template-core-0.1.0.tgz pdf-lib @pdf-lib/fontkit
+npm install https://github.com/ChooseChoiceNet/pdfjs_template_core/releases/download/v0.1.1/pdfjs-template-core-0.1.1.tgz pdf-lib @pdf-lib/fontkit
 ```
 
 - パッケージ名は `@pdfjs-template/core` です（`import { PdfTemplate } from '@pdfjs-template/core'`）

@@ -25,16 +25,16 @@ Dependencies: `core` ← `designer` ← the extension (the extension bundles the
 
 ## Installation
 
-The package is not published on npm; install it from GitHub (`#v0.1.0` is a tag; use `#main` for the latest).
+The package is not published on npm; install it from GitHub (`#v0.1.1` is a tag; use `#main` for the latest).
 
 ```bash
-npm install github:ChooseChoiceNet/pdfjs_template_core#v0.1.0 pdf-lib @pdf-lib/fontkit
+npm install github:ChooseChoiceNet/pdfjs_template_core#v0.1.1 pdf-lib @pdf-lib/fontkit
 ```
 
 You can also install the package file (`.tgz`) from [Releases](https://github.com/ChooseChoiceNet/pdfjs_template_core/releases):
 
 ```bash
-npm install https://github.com/ChooseChoiceNet/pdfjs_template_core/releases/download/v0.1.0/pdfjs-template-core-0.1.0.tgz pdf-lib @pdf-lib/fontkit
+npm install https://github.com/ChooseChoiceNet/pdfjs_template_core/releases/download/v0.1.1/pdfjs-template-core-0.1.1.tgz pdf-lib @pdf-lib/fontkit
 ```
 
 - The package name is `@pdfjs-template/core` (`import { PdfTemplate } from '@pdfjs-template/core'`)
