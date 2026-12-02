@@ -216,6 +216,14 @@ CellGraphic:
 | `src` / `variable` / `fit` | Image. In data columns `variable` can also be a row field name (row first, then global) |
 | `shape` / `fill` / `stroke` / `radius` | Shape |
 | `inset` | Padding inside the cell (mm) |
+| `place` | `fill` (default) = the whole cell (inside `inset`) / `box` = set size and position |
+| `w` / `h` | `box`: width / height (mm). Limited to the cell inside `inset` |
+| `align` / `vAlign` | `box`: position in the cell. `left` / `center` / `right`, `top` / `middle` / `bottom` (default: center) |
+| `dx` / `dy` | `box`: offset from that position (mm, right / down are positive) |
+| `textPos` | `box`: where the cell's text goes. `over` (default) = on top of the graphic (the whole cell) / `top` / `bottom` / `left` / `right` = the free space on that side of the graphic |
+| `gap` | `box`: gap between the graphic and the text (mm, default 1) |
+
+With `box`, an image set to keep its aspect ratio is aligned inside the box by `align` / `vAlign`. The text keeps the cell's style (alignment, padding) and is laid out inside the area chosen by `textPos`.
 
 ## Styles (BoxStyle)
 

@@ -216,6 +216,14 @@ CellGraphic:
 | `src` / `variable` / `fit` | 画像。データ列の `variable` は行の項目名も使える（行 → 全体の順に探す） |
 | `shape` / `fill` / `stroke` / `radius` | 図形 |
 | `inset` | セル内の余白（mm） |
+| `place` | `fill`（既定）= セルいっぱい（`inset` の内側）/ `box` = 大きさと位置を指定 |
+| `w` / `h` | `box`: 幅・高さ（mm）。セル（`inset` の内側）より大きい場合はセルに収める |
+| `align` / `vAlign` | `box`: セル内の位置。`left` / `center` / `right`、`top` / `middle` / `bottom`（既定は中央） |
+| `dx` / `dy` | `box`: その位置からずらす量（mm、右・下がプラス） |
+| `textPos` | `box`: セルの文字の位置。`over`（既定）= 図に重ねる（セル全体）/ `top` / `bottom` / `left` / `right` = 図の上・下・左・右の空いた部分 |
+| `gap` | `box`: 図と文字の間隔（mm、既定 1） |
+
+`box` で画像を「縦横比を保つ」にした場合、画像は指定した枠の中で `align` / `vAlign` に寄せて描きます。文字の揃え・余白はセルの書式（`style`）に従い、`textPos` で決まった範囲の中に配置します。
 
 ## 書式（BoxStyle）
 

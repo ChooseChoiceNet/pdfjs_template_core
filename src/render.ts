@@ -19,7 +19,7 @@ import {
 } from 'pdf-lib'
 import { extractFont, isCollection } from './fontfile'
 import { fillText, formatDate, formatValue, getPath, resolveKey, toDate, type FillContext } from './format'
-import { layoutBand, mergeStyle, MM_TO_PT, normalizeLine, pageSizeMm, syncLines } from './model'
+import { cellGraphicLayout, layoutBand, mergeStyle, MM_TO_PT, normalizeLine, pageSizeMm, syncLines } from './model'
 import { arrowHead, shapePath, shapeTextBox } from './shapes'
 import type {
   BoxStyle,
@@ -664,14 +664,18 @@ function placeUnit(ctx: Ctx, z: number, pageIndex: number, t: TablePart, u: Unit
       const s = styleFor(ctx, t, u, g.cell, g.field)
       fillRect(page, r, s.bg)
       const gr = g.cell.graphic
+      let tr: Rect = r
       if (gr) {
-        const inset = mm(gr.inset ?? 0.5)
-        const ir = { x: r.x + inset, y: r.y + inset, w: Math.max(0, r.w - inset * 2), h: Math.max(0, r.h - inset * 2) }
-        if (gr.kind === 'image') drawImageIn(ctx, page, cellImage(ctx, u, rows, g.cell), ir, gr.fit, { align: 'center', vAlign: 'middle', ...s })
+        const lay = cellGraphicLayout(gr, r, mm(1))
+        const ir = lay.graphic
+        tr = lay.text
+        // A placed box aligns the image inside it by the box's own position; fill mode follows the cell's alignment
+        const imgAlign: BoxStyle = gr.place === 'box' ? { align: gr.align ?? 'center', vAlign: gr.vAlign ?? 'middle' } : { align: 'center', vAlign: 'middle', ...s }
+        if (gr.kind === 'image') drawImageIn(ctx, page, cellImage(ctx, u, rows, g.cell), ir, gr.fit, imgAlign)
         else if (gr.shape && (u.kind !== 'body' || u.row)) drawShapeIn(page, gr.shape, ir, gr.fill, gr.stroke, gr.radius)
       }
       const text = u.kind === 'body' && !u.row ? '' : fillText(g.cell.text, fctx)
-      drawTextBox(page, ctx.fonts, text, r, { vAlign: 'middle', ...s }, [1, 0.4])
+      if (tr.w > 0 && tr.h > 0) drawTextBox(page, ctx.fonts, text, tr, { vAlign: 'middle', ...s }, [1, 0.4])
       drawRectBorder(page, r, s.border ?? t.innerBorder)
     }
   })

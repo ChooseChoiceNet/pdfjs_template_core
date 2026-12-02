@@ -198,7 +198,27 @@ export interface CellGraphic {
   radius?: number
   /** Inner padding of the cell (mm) */
   inset?: number
+  /** fill (default) = the whole cell inside `inset` / box = a `w` × `h` box placed by `align` / `vAlign` / `dx` / `dy` */
+  place?: 'fill' | 'box'
+  /** box: width / height (mm; limited to the cell inside `inset`) */
+  w?: number
+  h?: number
+  /** box: horizontal / vertical position inside the cell (default center / middle) */
+  align?: HAlign
+  vAlign?: VAlign
+  /** box: offset from that position (mm, right / down are positive) */
+  dx?: number
+  dy?: number
+  /**
+   * box: where the cell's text goes. over (default) = on top of the graphic (the whole cell) /
+   * top / bottom / left / right = the free space on that side of the graphic
+   */
+  textPos?: CellTextPos
+  /** box: gap between the graphic and the text (mm, default 1) */
+  gap?: number
 }
+
+export type CellTextPos = 'over' | 'top' | 'bottom' | 'left' | 'right'
 
 export interface TableCell {
   text: string

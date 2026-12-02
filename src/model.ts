@@ -5,6 +5,7 @@ import {
   TEMPLATE_VERSION,
   type ArrowHead,
   type BoxStyle,
+  type CellGraphic,
   type LineAnchor,
   type LineDef,
   type LineEnd,
@@ -470,6 +471,54 @@ export function layoutBand(lines: TableLine[], fieldCount: number): GridCell[] {
     }
   })
   return out
+}
+
+export interface CellBox {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+/**
+ * Where a cell's graphic and text go. `r` is the cell, `k` the units per mm (the result is in the same units as `r`).
+ * In fill mode the text always covers the whole cell.
+ */
+export function cellGraphicLayout(g: CellGraphic, r: CellBox, k: number): { graphic: CellBox; text: CellBox } {
+  const n = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d)
+  const inset = Math.max(0, n(g.inset, 0.5)) * k
+  const inner = { x: r.x + inset, y: r.y + inset, w: Math.max(0, r.w - inset * 2), h: Math.max(0, r.h - inset * 2) }
+  if (g.place !== 'box') return { graphic: inner, text: r }
+  const w = Math.min(inner.w, Math.max(0, n(g.w, 10)) * k)
+  const h = Math.min(inner.h, Math.max(0, n(g.h, 10)) * k)
+  const a = g.align ?? 'center'
+  const v = g.vAlign ?? 'middle'
+  const x = (a === 'left' ? inner.x : a === 'right' ? inner.x + inner.w - w : inner.x + (inner.w - w) / 2) + n(g.dx, 0) * k
+  const y = (v === 'top' ? inner.y : v === 'bottom' ? inner.y + inner.h - h : inner.y + (inner.h - h) / 2) + n(g.dy, 0) * k
+  const graphic = { x, y, w, h }
+  const gap = n(g.gap, 1) * k
+  const right = r.x + r.w
+  const bottom = r.y + r.h
+  let text: CellBox = r
+  switch (g.textPos) {
+    case 'left':
+      text = { x: r.x, y: r.y, w: Math.max(0, Math.min(right, x - gap) - r.x), h: r.h }
+      break
+    case 'right': {
+      const tx = Math.max(r.x, x + w + gap)
+      text = { x: tx, y: r.y, w: Math.max(0, right - tx), h: r.h }
+      break
+    }
+    case 'top':
+      text = { x: r.x, y: r.y, w: r.w, h: Math.max(0, Math.min(bottom, y - gap) - r.y) }
+      break
+    case 'bottom': {
+      const ty = Math.max(r.y, y + h + gap)
+      text = { x: r.x, y: ty, w: r.w, h: Math.max(0, bottom - ty) }
+      break
+    }
+  }
+  return { graphic, text }
 }
 
 /** Match the number of header / footer cells to the number of columns */
