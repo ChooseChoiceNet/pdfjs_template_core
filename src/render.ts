@@ -21,6 +21,7 @@ import { extractFont, isCollection } from './fontfile'
 import { fillText, formatDate, formatValue, getPath, resolveKey, toDate, type FillContext } from './format'
 import { cellGraphicLayout, layoutBand, mergeStyle, MM_TO_PT, normalizeLine, pageSizeMm, syncLines } from './model'
 import { arrowHead, shapePath, shapeTextBox } from './shapes'
+import { bandEdges, type SideInfo } from './tableBorders'
 import type {
   BoxStyle,
   ShapeKind,
@@ -643,9 +644,44 @@ function cellImage(ctx: Ctx, u: Unit, rows: Record<string, unknown>[], cell: Tab
   return pickImage(v, g.src)
 }
 
-/** Queue one unit (header / one data row / footer) for drawing. transpose = vertical table */
-function placeUnit(ctx: Ctx, z: number, pageIndex: number, t: TablePart, u: Unit, X: number, Y: number, rows: Record<string, unknown>[]) {
+/** Where a unit sits among its neighbours, for its borders (`last` is set once the next unit is known) */
+interface UnitEdge {
+  /** Line-end sides of the unit drawn before it on the same page; null = it starts the table on this page */
+  before: (SideInfo | undefined)[] | null
+  last: boolean
+}
+
+function unitEdges(ctx: Ctx, t: TablePart, u: Unit, edge: UnitEdge) {
+  return bandEdges({
+    lines: u.lines,
+    fieldSizes: t.columns.map((c) => mm(c.size)),
+    lineSizes: u.lines.map((l) => mm(l.size)),
+    style: (g) => styleFor(ctx, t, u, g.cell, g.field),
+    transpose: t.direction === 'vertical',
+    before: edge.before,
+    last: edge.last,
+    inner: t.innerBorder,
+    outer: t.outerBorder,
+  })
+}
+
+/**
+ * Queue one unit (header / one data row / footer) for drawing. transpose = vertical table.
+ * Returns its edge state (set `last` when it ends the page) and the sides to pass to the next unit.
+ */
+function placeUnit(
+  ctx: Ctx,
+  z: number,
+  pageIndex: number,
+  t: TablePart,
+  u: Unit,
+  X: number,
+  Y: number,
+  rows: Record<string, unknown>[],
+  before: UnitEdge['before'],
+): { edge: UnitEdge; after: (SideInfo | undefined)[] } {
   for (const l of u.lines) for (const c of l.cells) needImage(ctx, cellImage(ctx, u, rows, c))
+  const edge: UnitEdge = { before, last: false }
   queue(ctx, z, () => {
     const page = ctx.pages[pageIndex]
     const transpose = t.direction === 'vertical'
@@ -676,9 +712,10 @@ function placeUnit(ctx: Ctx, z: number, pageIndex: number, t: TablePart, u: Unit
       }
       const text = u.kind === 'body' && !u.row ? '' : fillText(g.cell.text, fctx)
       if (tr.w > 0 && tr.h > 0) drawTextBox(page, ctx.fonts, text, tr, { vAlign: 'middle', ...s }, [1, 0.4])
-      drawRectBorder(page, r, s.border ?? t.innerBorder)
     }
+    for (const e of unitEdges(ctx, t, u, edge).segments) drawSeg(page, X + e.x1, Y + e.y1, X + e.x2, Y + e.y2, e.line)
   })
+  return { edge, after: unitEdges(ctx, t, u, edge).after }
 }
 
 function unitsOf(ctx: Ctx, t: TablePart) {
@@ -701,7 +738,15 @@ const unitSize = (u: Unit) => mm(u.lines.reduce((s, l) => s + l.size, 0))
 function placeTable(ctx: Ctx, z: number, pageIndex: number, t: TablePart, X: number, Y: number, paginate: boolean) {
   const { rows, header, body, footer } = unitsOf(ctx, t)
   const fieldTotal = mm(t.columns.reduce((s, c) => s + c.size, 0))
-  const outer = (pi: number, r: Rect) => queue(ctx, z, () => drawRectBorder(ctx.pages[pi], r, t.outerBorder))
+  // Borders: each unit draws the edges up to the next one; the last unit on a page also draws its closing edge
+  let prev: { edge: UnitEdge; after: (SideInfo | undefined)[] } | null = null
+  const place = (pi: number, u: Unit, x: number, y: number) => {
+    prev = placeUnit(ctx, z, pi, t, u, x, y, rows, prev ? prev.after : null)
+  }
+  const finish = () => {
+    if (prev) prev.edge.last = true
+    prev = null
+  }
 
   if (t.direction === 'vertical') {
     // Vertical: headings on the left, data columns to the right (no page breaks)
@@ -712,18 +757,14 @@ function placeTable(ctx: Ctx, z: number, pageIndex: number, t: TablePart, X: num
     for (const u of [header, ...body, footer]) {
       if (!u) continue
       if (u.kind === 'body' && x + unitSize(u) + footW > right) continue
-      placeUnit(ctx, z, pageIndex, t, u, x, Y, rows)
+      place(pageIndex, u, x, Y)
       x += unitSize(u)
     }
-    outer(pageIndex, { x: X, y: Y, w: x - X, h: fieldTotal })
+    finish()
     return { pageIndex, bottom: Y + fieldTotal }
   }
 
   let y = Y
-  let segTop = Y
-  const finish = () => {
-    if (y > segTop) outer(pageIndex, { x: X, y: segTop, w: fieldTotal, h: y - segTop })
-  }
   const units = [header, ...body, footer].filter((u): u is Unit => !!u)
   units.forEach((u, i) => {
     const h = unitSize(u)
@@ -733,13 +774,13 @@ function placeTable(ctx: Ctx, z: number, pageIndex: number, t: TablePart, X: num
       finish()
       if (pageIndex === ctx.pages.length - 1) ctx.newPage()
       pageIndex++
-      y = segTop = ctx.bodyTop(pageIndex)
+      y = ctx.bodyTop(pageIndex)
       if (t.repeatHeader && header && u.kind !== 'header') {
-        placeUnit(ctx, z, pageIndex, t, header, X, y, rows)
+        place(pageIndex, header, X, y)
         y += unitSize(header)
       }
     }
-    placeUnit(ctx, z, pageIndex, t, u, X, y, rows)
+    place(pageIndex, u, X, y)
     y += h
   })
   finish()

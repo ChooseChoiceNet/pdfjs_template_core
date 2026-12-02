@@ -223,6 +223,11 @@ CellGraphic:
 | `textPos` | `box`: where the cell's text goes. `over` (default) = on top of the graphic (the whole cell) / `top` / `bottom` / `left` / `right` = the free space on that side of the graphic |
 | `gap` | `box`: gap between the graphic and the text (mm, default 1) |
 
+Table borders are drawn once per cell boundary. The line is chosen as follows:
+
+1. If either cell sets a per-side border (`borderTop` etc.), that one is used. If both cells set it, the heavier wins (a double line counts as three times its width)
+2. Otherwise the heavier of the cells' `border` and the table's `outerBorder` (the table's outline) / `innerBorder` (inside)
+
 With `box`, an image set to keep its aspect ratio is aligned inside the box by `align` / `vAlign`. The text keeps the cell's style (alignment, padding) and is laid out inside the area chosen by `textPos`.
 
 ## Styles (BoxStyle)
@@ -234,6 +239,7 @@ With `box`, an image set to keep its aspect ratio is aligned inside the box by `
 | `vAlign` | `top` / `middle` / `bottom` |
 | `bg` | Background color (omitted = transparent) |
 | `border` | Border (LineDef, all four sides) |
+| `borderTop` / `borderRight` / `borderBottom` / `borderLeft` | Per-side border (LineDef). Overrides `border`. `width: 0` means no line |
 | `padding` | Inner padding (mm) |
 
 FontDef:

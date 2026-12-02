@@ -45,6 +45,14 @@ export interface BoxStyle {
   vAlign?: VAlign
   /** Border (same on all four sides). In table cells it overrides the table borders */
   border?: LineDef
+  /**
+   * Table cells: the line on one side (style `none` = no line). Takes precedence over `border` and the table's
+   * outer / inner borders. Where two cells meet, a side that is not set gives way to the other; when both are set, the heavier line is drawn
+   */
+  borderTop?: LineDef
+  borderRight?: LineDef
+  borderBottom?: LineDef
+  borderLeft?: LineDef
   /** Inner padding (mm) */
   padding?: number
 }

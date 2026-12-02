@@ -223,6 +223,11 @@ CellGraphic:
 | `textPos` | `box`: セルの文字の位置。`over`（既定）= 図に重ねる（セル全体）/ `top` / `bottom` / `left` / `right` = 図の上・下・左・右の空いた部分 |
 | `gap` | `box`: 図と文字の間隔（mm、既定 1） |
 
+表の罫線は、セルの境界ごとに 1 本だけ描きます。線は次の順で決まります。
+
+1. どちらかのセルが辺ごとの枠線（`borderTop` など）を指定していれば、それを使う。両側のセルが指定していれば太い方（二重線は 3 倍の太さとして比べる）
+2. どちらも指定していなければ、セルの `border` と表の `outerBorder`（表の外周）/ `innerBorder`（内側）のうち太い方
+
 `box` で画像を「縦横比を保つ」にした場合、画像は指定した枠の中で `align` / `vAlign` に寄せて描きます。文字の揃え・余白はセルの書式（`style`）に従い、`textPos` で決まった範囲の中に配置します。
 
 ## 書式（BoxStyle）
@@ -234,6 +239,7 @@ CellGraphic:
 | `vAlign` | `top` / `middle` / `bottom` |
 | `bg` | 背景色（省略 = 透明） |
 | `border` | 枠線（LineDef、4 辺共通） |
+| `borderTop` / `borderRight` / `borderBottom` / `borderLeft` | 辺ごとの枠線（LineDef）。`border` より優先。`width: 0` で線なし |
 | `padding` | 内側の余白（mm） |
 
 FontDef:
