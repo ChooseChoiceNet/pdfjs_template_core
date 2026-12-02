@@ -57,6 +57,14 @@ function color(hex: string | undefined, fallback = '#000000') {
   return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255)
 }
 
+/**
+ * Slant of simulated italics, in degrees (same as the PHP version's SkewX(12)).
+ * pdf-lib's names are the reverse of what one expects: it builds the text matrix as
+ * [cos r, sin r + tan(xSkew), -sin r + tan(ySkew), cos r], so xSkew tilts the baseline
+ * and ySkew leans the glyphs. An italic needs [1 0 tan(12°) 1], i.e. ySkew.
+ */
+const ITALIC_ANGLE = 12
+
 interface DrawTextOpts {
   x: number
   y: number
@@ -80,7 +88,7 @@ function libFont(font: PDFFont, fakeBold: boolean, standard: boolean): FontEntry
   return {
     fakeBold,
     width: (t, size) => font.widthOfTextAtSize(t, size),
-    draw: (page, t, o) => page.drawText(t, { x: o.x, y: o.y, size: o.size, font, color: o.color, ...(o.italic ? { xSkew: degrees(12) } : {}) }),
+    draw: (page, t, o) => page.drawText(t, { x: o.x, y: o.y, size: o.size, font, color: o.color, ...(o.italic ? { ySkew: degrees(ITALIC_ANGLE) } : {}) }),
     sanitize: (text) => {
       if (!standard) return text
       let out = ''
@@ -210,8 +218,8 @@ function namedFont(doc: PDFDocument, m: FontMetrics, fakeBold: boolean): FontEnt
           font: key,
           size: o.size,
           rotate: degrees(0),
-          xSkew: degrees(o.italic ? 12 : 0),
-          ySkew: degrees(0),
+          xSkew: degrees(0),
+          ySkew: degrees(o.italic ? ITALIC_ANGLE : 0),
           x: o.x,
           y: o.y,
         }),
