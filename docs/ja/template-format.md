@@ -49,6 +49,18 @@
 | `margin` | `{ top, right, bottom, left }` (mm) | 余白 |
 | `headerOn` | `all` \| `first` \| `notFirst` \| `none` | ヘッダーを出すページ |
 | `footerOn` | `all` \| `last` \| `notLast` \| `none` | フッターを出すページ |
+| `background` | `PageBackground`（省略可） | 背景 PDF（下記） |
+
+### 背景 PDF（PageBackground）
+
+既存の PDF（申込書などの書式）のページを、各ページのパーツの下に用紙サイズいっぱいに描きます。JavaScript 版は pdf-lib の `embedPdf`、PHP 版（[tcpdf-template](https://github.com/ChooseChoiceNet/tcpdf_template_core)）は FPDI で同じ設定を解釈します。
+
+| 項目 | 型 | 説明 |
+| --- | --- | --- |
+| `src` | `string` | PDF の data URL（`data:application/pdf;base64,…`）。空なら `fileName` を使う（PHP 版のみ、テンプレートと同じフォルダーから読む） |
+| `fileName` | `string` | 元のファイル名（表示用） |
+| `page` | `number` | 1 ページ目に使う背景 PDF のページ（1 始まり。既定 1） |
+| `apply` | `all` \| `first` \| `sequence` | `all` = 全ページに同じページ / `first` = 1 ページ目だけ / `sequence` = n ページ目に `page + n − 1` ページ（足りなければ最後のページ） |
 
 ## セクション（Section）
 

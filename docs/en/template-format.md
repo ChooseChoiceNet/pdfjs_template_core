@@ -49,6 +49,18 @@ The type definitions live in [`src/types.ts`](../../src/types.ts).
 | `margin` | `{ top, right, bottom, left }` (mm) | Margins |
 | `headerOn` | `all` \| `first` \| `notFirst` \| `none` | Pages that show the header |
 | `footerOn` | `all` \| `last` \| `notLast` \| `none` | Pages that show the footer |
+| `background` | `PageBackground` (optional) | Background PDF (below) |
+
+### Background PDF (PageBackground)
+
+A page of an existing PDF (such as a pre-printed form) is drawn under the parts of each page, stretched to the paper size. The JavaScript renderer uses pdf-lib's `embedPdf`; the PHP renderer ([tcpdf-template](https://github.com/ChooseChoiceNet/tcpdf_template_core)) reads the same settings with FPDI.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `src` | `string` | The PDF as a data URL (`data:application/pdf;base64,…`). Empty = use `fileName` (PHP only: read from the template's folder) |
+| `fileName` | `string` | Original file name (for display) |
+| `page` | `number` | Page of the background PDF used for the first output page (1-based, default 1) |
+| `apply` | `all` \| `first` \| `sequence` | `all` = the same page on every page / `first` = first page only / `sequence` = output page n uses page `page + n − 1` (the last page repeats) |
 
 ## Sections (Section)
 

@@ -282,6 +282,21 @@ export interface Section {
   pageBreakBefore?: boolean
 }
 
+/**
+ * An existing PDF (e.g. a pre-printed form) drawn under the parts of every page.
+ * Rendered with pdf-lib's embedPdf here and with FPDI in the PHP renderer (tcpdf-template).
+ */
+export interface PageBackground {
+  /** The PDF as a data URL (data:application/pdf;base64,…). Empty = use `fileName` (PHP: looked up next to the template) */
+  src?: string
+  /** Original file name (for display) */
+  fileName?: string
+  /** Page of the background PDF used for the first output page (1-based, default 1) */
+  page?: number
+  /** all = every page uses `page` / first = only the first output page / sequence = output page n uses page + n − 1 (the last page repeats) */
+  apply?: 'all' | 'first' | 'sequence'
+}
+
 export type PageSizeName = 'A3' | 'A4' | 'A5' | 'B4' | 'B5' | 'Letter' | 'Legal' | 'custom'
 
 export interface PageSettings {
@@ -295,6 +310,8 @@ export interface PageSettings {
   headerOn: 'all' | 'first' | 'notFirst' | 'none'
   /** Pages that show the footer */
   footerOn: 'all' | 'last' | 'notLast' | 'none'
+  /** Background PDF */
+  background?: PageBackground
 }
 
 export interface TemplateDesign {

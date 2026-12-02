@@ -742,6 +742,43 @@ function placeTable(ctx: Ctx, z: number, pageIndex: number, t: TablePart, X: num
   return { pageIndex, bottom: y }
 }
 
+/* ---------- Background PDF ---------- */
+
+/** Data URL of a PDF → bytes */
+export function pdfDataUrlBytes(src: string | undefined): Uint8Array | null {
+  const m = /^data:application\/pdf;base64,(.*)$/is.exec((src ?? '').trim())
+  if (!m) return null
+  const bin = atob(m[1].replace(/\s+/g, ''))
+  const bytes = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+  return bytes
+}
+
+/** Draw a page of the background PDF under each output page (stretched to the page size) */
+async function placeBackground(ctx: Ctx, bg: TemplateDesign['page']['background'], w: number, h: number) {
+  const bytes = pdfDataUrlBytes(bg?.src)
+  if (!bg || !bytes) return
+  let src: PDFDocument
+  try {
+    src = await PDFDocument.load(bytes, { ignoreEncryption: true })
+  } catch {
+    return // Broken PDFs are not drawn
+  }
+  const total = src.getPageCount()
+  if (!total) return
+  const first = Math.max(1, Math.floor(bg.page ?? 1))
+  const apply = bg.apply ?? 'all'
+  const count = apply === 'first' ? 1 : ctx.pages.length
+  const index = (i: number) => Math.min(total, apply === 'sequence' ? first + i : first) - 1
+  const wanted = [...new Set(Array.from({ length: count }, (_, i) => index(i)))]
+  const embedded = await ctx.doc.embedPdf(src, wanted)
+  const byIndex = new Map(wanted.map((n, i) => [n, embedded[i]]))
+  for (let i = 0; i < count; i++) {
+    const page = byIndex.get(index(i))!
+    queue(ctx, -1, () => ctx.pages[i].drawPage(page, { x: 0, y: 0, width: w, height: h }))
+  }
+}
+
 /* ---------- Sections ---------- */
 
 /** Layout is decided top to bottom (stacking order is the order of the parts array = z) */
@@ -884,7 +921,8 @@ export async function renderPdf(design: TemplateDesign, data: Record<string, unk
     if (footer && showFooter) placeFixedSection(ctx, footer, (contents.length + 1) * Z, i, mm(height - m.bottom - footer.height))
   })
 
-  // 2. Embed images and draw in stacking order
+  // 2. Embed images (and the background PDF) and draw in stacking order
+  await placeBackground(ctx, design.page.background, mm(width), mm(height))
   await embedImages(ctx)
   ctx.ops.sort((a, b) => a.z - b.z || a.seq - b.seq).forEach((o) => o.run())
   // Object streams require PDF 1.5

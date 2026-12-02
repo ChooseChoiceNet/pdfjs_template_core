@@ -4,7 +4,7 @@ export * from './model'
 export * from './shapes'
 export * from './labels'
 export * from './fontfile'
-export { familyKey, PDF_VERSIONS, renderPdf, usedFontFamilies } from './render'
+export { familyKey, PDF_VERSIONS, pdfDataUrlBytes, renderPdf, usedFontFamilies } from './render'
 export { PdfTemplate } from './template'
 
 /** File extension of template files */
