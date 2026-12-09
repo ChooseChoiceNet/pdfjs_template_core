@@ -174,7 +174,7 @@ The legacy `direction` field (`horizontal` / `vertical` / `diagonal` / `diagonal
 | Field | Description |
 | --- | --- |
 | `direction` | `horizontal` (headings on top, data grows downward) / `vertical` (headings on the left, data grows to the right) |
-| `dataVar` | Variable that receives the data (an array) |
+| `dataVar` | Variable that receives the data (an array). Empty with `minRows` 0 = a fixed table of header / footer lines only (the designer shows no sample data row either) |
 | `columns` | Fields (columns in a horizontal table) |
 | `header` / `footer` | Header / footer lines (several allowed) |
 | `rowSize` | Height of a data row (width of a data column in a vertical table), mm |

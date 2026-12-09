@@ -529,8 +529,16 @@ export function normalizeTable(t: TablePart): TablePart {
   return { ...t, header: fix(t.header), footer: fix(t.footer) }
 }
 
+/**
+ * Data rows shown in the designer: `minRows` (at least one sample row), or none for a fixed table
+ * (no data variable and no minimum rows; it outputs only its header / footer lines)
+ */
+export function tableDesignRows(t: TablePart): number {
+  return t.dataVar || t.minRows > 0 ? Math.max(1, t.minRows) : 0
+}
+
 /** Design size of a table (mm) */
-export function tableDesignSize(t: TablePart, rows = Math.max(1, t.minRows)): { w: number; h: number } {
+export function tableDesignSize(t: TablePart, rows = tableDesignRows(t)): { w: number; h: number } {
   const fields = t.columns.reduce((s, c) => s + c.size, 0)
   const lines = [...t.header, ...t.footer].reduce((s, l) => s + l.size, 0) + rows * t.rowSize
   return t.direction === 'horizontal' ? { w: fields, h: lines } : { w: lines, h: fields }
