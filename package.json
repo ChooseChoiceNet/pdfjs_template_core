@@ -1,6 +1,6 @@
 {
   "name": "@pdfjs-template/core",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Generate PDFs from JSON templates (.pdfjs) and variable values / JSON テンプレート（.pdfjs）と変数の値から PDF を生成するライブラリ",
   "type": "module",
   "license": "Apache-2.0",
